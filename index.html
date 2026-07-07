@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>para kay Kean</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Newsreader:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #efeae1;
+    --paper-soft: #f6f2ea;
+    --ink: #2b3328;
+    --ink-soft: #55604f;
+    --rose: #c97b84;
+    --rose-deep: #a95d68;
+    --rose-glow: rgba(201,123,132,0.35);
+    --moss: #7c8b6f;
+    --gold: #b08d57;
+    --gold-soft: rgba(176,141,87,0.16);
+    --line: rgba(43,51,40,0.14);
+    --shadow-soft: 0 10px 30px rgba(43,51,40,0.08);
+    --shadow-lift: 0 18px 40px rgba(43,51,40,0.16);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 900px 500px at 12% -8%, rgba(176,141,87,0.10), transparent 60%),
+      radial-gradient(ellipse 800px 600px at 100% 10%, rgba(124,139,111,0.09), transparent 55%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Newsreader', serif;
+    font-size:18px;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+
+  ::selection{background:var(--rose); color:var(--paper-soft);}
+
+  .paper-texture{
+    position:fixed; inset:0; pointer-events:none; z-index:0; opacity:0.6;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(176,141,87,0.06), transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(124,139,111,0.07), transparent 45%),
+      radial-gradient(circle at 50% 100%, rgba(201,123,132,0.05), transparent 50%);
+  }
+
+  /* subtle grain overlay for texture depth */
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:0; opacity:0.035; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- ENVELOPE (COVER) ---------- */
+  #cover{
+    position:fixed; inset:0; z-index:50;
+    display:flex; align-items:center; justify-content:center;
+    background:
+      radial-gradient(ellipse 700px 500px at 50% 0%, rgba(176,141,87,0.12), transparent 60%),
+      linear-gradient(180deg, #e9e3d6, var(--paper));
+    transition: opacity 0.9s ease, visibility 0.9s ease;
+  }
+  #cover.opened{ opacity:0; visibility:hidden; pointer-events:none; }
+
+  .envelope-wrap{
+    text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:28px;
+    padding:20px;
+  }
+
+  .envelope{
+    position:relative;
+    width:min(78vw, 320px);
+    height:calc(min(78vw, 320px) * 0.66);
+    cursor:pointer;
+    filter: drop-shadow(0 20px 34px rgba(43,51,40,0.22));
+    transition: filter 0.3s ease, transform 0.3s ease;
+  }
+  .envelope:hover{
+    transform: translateY(-3px);
+    filter: drop-shadow(0 26px 40px rgba(43,51,40,0.26));
+  }
+  .env-body{
+    position:absolute; inset:0;
+    background: linear-gradient(155deg, var(--paper-soft), #ece5d6);
+    border:1px solid var(--line);
+    border-radius:6px;
+  }
+  .env-flap{
+    position:absolute; top:0; left:0; width:100%; height:58%;
+    background: linear-gradient(160deg, #e6e0d1, #ddd5c2);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform 0.8s cubic-bezier(.65,0,.35,1);
+    border-bottom:1px solid var(--line);
+  }
+  .envelope.open .env-flap{
+    transform: rotateX(180deg) translateY(2px);
+  }
+  .env-seal{
+    position:absolute; top:38%; left:50%; transform:translate(-50%,-50%);
+    width:48px; height:48px; border-radius:50%;
+    background: radial-gradient(circle at 32% 28%, #d691a0, var(--rose-deep));
+    display:flex; align-items:center; justify-content:center;
+    color:var(--paper-soft); font-family:'Fraunces', serif; font-style:italic; font-size:19px;
+    box-shadow: 0 4px 14px rgba(169,93,104,0.45), inset 0 -2px 4px rgba(0,0,0,0.15);
+    z-index:3;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  .envelope.open .env-seal{ opacity:0; transform:translate(-50%,-50%) scale(0.5); }
+
+  .env-letter-peek{
+    position:absolute; left:8%; right:8%; bottom:6%; height:70%;
+    background: var(--paper);
+    border:1px solid var(--line);
+    border-radius:3px 3px 0 0;
+    box-shadow: 0 -4px 12px rgba(43,51,40,0.06);
+    transform: translateY(94%);
+    transition: transform 0.7s cubic-bezier(.2,.8,.2,1) 0.15s;
+    z-index:1;
+  }
+  .envelope.open .env-letter-peek{ transform: translateY(4%); }
+
+  .cover-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px; letter-spacing:0.16em; text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  .cover-title{
+    font-family:'Fraunces', serif; font-style:italic; font-weight:500;
+    font-size:clamp(24px,5vw,34px); color:var(--ink); margin:0;
+  }
+  .cover-hint{
+    font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--ink-soft);
+    opacity:0.75; letter-spacing:0.05em;
+    display:flex; align-items:center; gap:6px;
+  }
+  .cover-hint::before, .cover-hint::after{
+    content:''; width:14px; height:1px; background: var(--ink-soft); opacity:0.5;
+  }
+
+  /* ---------- MAIN CONTENT ---------- */
+  main{
+    position:relative; z-index:1;
+    max-width:640px; margin:0 auto;
+    padding: 90px 28px 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .eyebrow, h1.letter-title, .date-line, .salutation, .letter-body, .signoff, .reassure {
+    width: 100%;
+  }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px; letter-spacing:0.16em; text-transform:uppercase;
+    color:var(--rose-deep);
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:14px;
+  }
+  .eyebrow::before{
+    content:''; width:22px; height:1px; background:var(--rose-deep);
+  }
+
+  h1.letter-title{
+    font-family:'Fraunces', serif; font-weight:500; font-style:italic;
+    font-size:clamp(32px, 6vw, 48px);
+    margin:0 0 8px;
+    color:var(--ink);
+    letter-spacing:-0.01em;
+  }
+
+  .date-line{
+    font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--ink-soft);
+    margin-bottom:56px;
+  }
+
+  .fade-in{
+    opacity:0; transform:translateY(18px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .fade-in.visible{ opacity:1; transform:translateY(0); }
+
+  .salutation{
+    font-family:'Fraunces', serif; font-size:26px; font-style:italic; font-weight:500;
+    margin-bottom:26px; color:var(--ink);
+  }
+
+  .letter-body p{ margin:0 0 22px; color:var(--ink); }
+  .letter-body .tl{ color:var(--ink-soft); font-style:italic; }
+
+  .signoff{
+    margin-top:44px;
+  }
+  .signoff .from{
+    font-family:'Fraunces', serif; font-style:italic; font-size:24px;
+    color:var(--rose-deep);
+  }
+
+  hr.divider{
+    border:none; border-top:1px solid var(--line);
+    margin: 64px 0; width: 100%;
+  }
+
+  /* ---------- TIMELINE / MARGINALIA ---------- */
+  .timeline-heading{
+    font-family:'Fraunces', serif; font-weight:500; font-style:italic;
+    font-size:22px; margin-bottom:8px;
+  }
+  .timeline-sub{
+    font-family:'Newsreader', serif; color:var(--ink-soft); font-size:15.5px;
+    margin-bottom:40px; max-width:46ch;
+  }
+
+  .timeline{
+    position:relative;
+    margin-left:10px;
+    padding-left:30px;
+    border-left:1.5px dashed var(--line);
+  }
+  .t-item{
+    position:relative;
+    padding-bottom:38px;
+  }
+  .t-item:last-child{ padding-bottom:0; }
+  .t-item::before{
+    content:'';
+    position:absolute; left:-36.5px; top:4px;
+    width:11px; height:11px; border-radius:50%;
+    background: var(--paper-soft);
+    border:2px solid var(--moss);
+    box-shadow: 0 0 0 4px rgba(124,139,111,0.08);
+    transition: box-shadow 0.3s ease;
+  }
+  .t-item:hover::before{
+    box-shadow: 0 0 0 6px rgba(124,139,111,0.14);
+  }
+  .t-year{
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.08em;
+    color:var(--moss); text-transform:uppercase; margin-bottom:6px;
+  }
+  .t-text{ font-size:16.5px; color:var(--ink); }
+  .t-text .tl{ color:var(--ink-soft); font-style:italic; }
+
+  /* ---------- REASSURANCE CARD ---------- */
+  .reassure{
+    background: linear-gradient(160deg, var(--paper-soft), #f0ebe0);
+    border:1px solid var(--line);
+    border-left: 3px solid var(--gold);
+    border-radius:8px;
+    padding: 30px 30px;
+    margin: 56px 0;
+    box-shadow: var(--shadow-soft);
+  }
+  .reassure-title{
+    font-family:'Fraunces', serif; font-style:italic; font-size:19px; margin-bottom:12px;
+    color:var(--ink);
+  }
+  .reassure p{ margin:0 0 12px; font-size:16px; color:var(--ink-soft); }
+  .reassure p:last-child{ margin-bottom:0; }
+
+  /* ---------- GAME NEXT ROUND BUTTON ---------- */
+  .surprise-btn{
+    position:relative;
+    font-family:'Fraunces', serif; font-style:italic; font-weight:500;
+    font-size:17px;
+    background: linear-gradient(160deg, var(--ink), #1f251c);
+    color: var(--paper-soft);
+    border:none;
+    padding: 16px 34px;
+    border-radius: 40px;
+    cursor:pointer;
+    overflow:hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.4s ease;
+    box-shadow: var(--shadow-soft);
+  }
+  .surprise-btn:hover{ transform:translateY(-2px); box-shadow:var(--shadow-lift); }
+  .surprise-btn:active{ transform:translateY(0px) scale(0.98); }
+  .surprise-btn:focus-visible{ outline:3px solid var(--gold); outline-offset:3px; }
+
+  #petal-layer{
+    position:fixed; inset:0; pointer-events:none; z-index:40;
+  }
+  .petal{
+    position:absolute; top:-24px;
+    width:14px; height:14px;
+    background: var(--rose);
+    border-radius: 0 60% 0 60%;
+    opacity:0.9;
+    animation: fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform: translateY(105vh) rotate(400deg); opacity:0.15; }
+  }
+
+  /* ---------- CONFETTI ---------- */
+  #confetti-layer{
+    position:fixed; inset:0; pointer-events:none; z-index:70;
+  }
+  .confetti-piece{
+    position:absolute; top:-24px;
+    opacity:0.95;
+    animation: confetti-fall linear forwards;
+    will-change: transform;
+  }
+  @keyframes confetti-fall{
+    to{ transform: translateY(115vh) rotate(var(--spin)); opacity:0.2; }
+  }
+
+  /* bloom svg */
+  .bloom{
+    width:64px; height:64px; margin-bottom:6px; margin-top:40px;
+    opacity:0; transform:scale(0.4);
+    transition: opacity 0.6s ease, transform 0.8s cubic-bezier(.2,1.4,.4,1);
+    filter: drop-shadow(0 6px 14px var(--rose-glow));
+  }
+  .bloom.shown{ opacity:1; transform:scale(1); }
+  .petal-svg{ transform-origin:32px 32px; transition: transform 0.6s ease; }
+
+  footer{
+    text-align:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px; letter-spacing:0.06em;
+    color: var(--ink-soft); opacity:0.6;
+    padding: 40px 20px 60px;
+  }
+
+  /* ---------- MINI GAME GATE ---------- */
+  #game-gate{
+    position:fixed; inset:0; z-index:60;
+    display:flex; align-items:center; justify-content:center;
+    background:
+      radial-gradient(ellipse 700px 500px at 50% 0%, rgba(176,141,87,0.12), transparent 60%),
+      linear-gradient(180deg, #e9e3d6, var(--paper));
+    transition: opacity 0.7s ease, visibility 0.7s ease;
+  }
+  #game-gate.cleared{ opacity:0; visibility:hidden; pointer-events:none; }
+
+  .game-wrap{
+    display:flex; flex-direction:column; align-items:center; gap:16px;
+    padding: 30px 26px; max-width:520px; width:100%;
+    background: rgba(246,242,234,0.55);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(6px);
+  }
+  .game-label{
+    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--ink-soft);
+  }
+  .game-title{
+    font-family:'Fraunces', serif; font-style:italic; font-weight:500;
+    font-size:clamp(22px,5vw,30px); margin:0; color:var(--ink); text-align:center;
+  }
+  .game-instructions{
+    font-family:'Newsreader', serif; font-size:15px; color:var(--ink-soft);
+    text-align:center; max-width:38ch; margin:0;
+  }
+
+  .scoreboard{
+    display:flex; align-items:center; gap:18px;
+    font-family:'JetBrains Mono', monospace; font-size:13px; letter-spacing:0.06em;
+    color:var(--ink-soft); text-transform:uppercase;
+  }
+  .scoreboard .score-num{
+    font-family:'Fraunces', serif; font-style:italic; font-weight:600;
+    font-size:28px; color:var(--ink); margin:0 4px;
+    transition: transform 0.25s ease;
+  }
+
+  .scoreboard .vs{ opacity:0.5; }
+
+  .canvas-wrap{
+    position:relative;
+    width:100%; max-width:480px;
+  }
+
+  #pongCanvas{
+    display:block;
+    width:100%; aspect-ratio: 3 / 2;
+    background: var(--paper-soft);
+    border:1px solid var(--line);
+    border-radius:10px;
+    touch-action:none;
+    cursor:none;
+    box-shadow: var(--shadow-lift), inset 0 0 0 1px rgba(255,255,255,0.4);
+  }
+  .canvas-wrap.vertical #pongCanvas{ aspect-ratio: 2 / 3; }
+
+  /* serving countdown overlay, drawn on top of the canvas */
+  .serve-countdown{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces', serif; font-style:italic; font-weight:600;
+    font-size:clamp(44px, 12vw, 64px);
+    color:var(--ink);
+    text-shadow: 0 2px 10px rgba(43,51,40,0.18);
+    opacity:0; transform:scale(0.7);
+    pointer-events:none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .serve-countdown.show{ opacity:1; transform:scale(1); }
+
+  /* "next round" popup, centered over the canvas instead of pushed below */
+  .round-popup{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    background: rgba(239,234,225,0.6);
+    backdrop-filter: blur(4px);
+    border-radius:10px;
+    opacity:0; visibility:hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+    z-index:2;
+  }
+  .round-popup.show{ opacity:1; visibility:visible; }
+  .round-popup-card{
+    display:flex; flex-direction:column; align-items:center; gap:14px;
+    padding: 22px 28px;
+    background: linear-gradient(160deg, var(--paper-soft), #f0ebe0);
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow: var(--shadow-lift);
+    transform: scale(0.82) translateY(6px);
+    transition: transform 0.3s cubic-bezier(.2,1.4,.4,1);
+    max-width: 86%;
+  }
+  .round-popup.show .round-popup-card{ transform: scale(1) translateY(0); }
+
+  .game-skip{
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.06em;
+    color:var(--ink-soft); opacity:0.55; background:none; border:none;
+    text-decoration:underline; cursor:pointer; padding:6px;
+    transition: opacity 0.2s ease;
+  }
+  .game-skip:hover{ opacity:0.85; }
+
+  .game-win-msg{
+    font-family:'Fraunces', serif; font-style:italic; font-size:19px;
+    color:var(--rose-deep); text-align:center; min-height:1.4em;
+  }
+
+  @media (max-width:480px){
+    main{ padding: 70px 20px 110px; }
+    .salutation{ font-size:22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="paper-texture"></div>
+<div class="grain"></div>
+
+<!-- MINI GAME GATE -->
+<div id="game-gate">
+  <div class="game-wrap">
+    <div class="game-label"></div>
+    <h2 class="game-title">TABLE TENNIS</h2>
+    <p class="game-instructions">Instruction: Move your mouse (or drag your finger) to control your side.</p>
+
+    <div class="scoreboard">
+      <span>you</span><span class="score-num" id="scoreYou">0</span>
+      <span class="vs">vs</span>
+      <span class="score-num" id="scoreCPU">0</span><span>cpu</span>
+    </div>
+
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="pongCanvas" aria-label="Table tennis mini game"></canvas>
+      <div class="serve-countdown" id="serveCountdown"></div>
+      <div class="round-popup" id="roundPopup">
+        <div class="round-popup-card">
+          <div class="game-win-msg" id="gameWinMsg"></div>
+          <button class="surprise-btn" id="nextRoundBtn">next round</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="game-skip" id="skipGame"></button>
+  </div>
+</div>
+
+<!-- COVER / ENVELOPE -->
+<div id="cover">
+  <div class="envelope-wrap">
+    <div class="cover-label"></div>
+    <h2 class="cover-title"></h2>
+    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open the letter">
+      <div class="env-letter-peek"></div>
+      <div class="env-body"></div>
+      <div class="env-flap"></div>
+      <div class="env-seal">J</div>
+    </div>
+    <div class="cover-hint">tap the envelope to open</div>
+  </div>
+</div>
+
+<!-- PETAL LAYER -->
+<div id="petal-layer"></div>
+
+<!-- CONFETTI LAYER -->
+<div id="confetti-layer"></div>
+
+<main>
+  <div class="eyebrow fade-in">a letter, mostly true, a little nervous</div>
+  <h1 class="letter-title fade-in"></h1>
+  <div class="date-line fade-in">&middot; <span id="today"></span></div>
+
+  <div class="salutation fade-in">Hi Kean,</div>
+
+  <div class="letter-body fade-in">
+    <p>Hi I know it's still early for me to be saying this, but I want to be upfront about my intentions ngayon pa lang. I don't want to pressure you or anything. These are genuinely just my feelings, and you don't need to reciprocate at all.</p>
+
+    <p>May tinanong kasi sakin kagabi kung matino ba talaga ako, through a friend of yours. Napaisip ako hindi sa masamang paraan, pero baka nga masyado akong naging playful sa'yo, baka magin unclear yung intentions ko. kahit genuine naman siya from the start pa lang. <span class="tl">I like you</span>.</p>
+
+    <p>I've been thinking of different ways to make a move, kaya minsan nagno-notes ako, nagla-like ng myday mo at ng mga notes mo, bago ako mag-send ng reels na "hi."</p>
+
+    <p>Actually nakita na kita way back JHS pa. Sa totoo lang, I thought you were pretty cute even then, pero nahihiya lang akong sabihing naaalala kita. Tapos nakwentuhan pa ako ni Drexel about you, kaya mas naging curious at interested ako sa'yo.</p>
+
+    <p>Gusto ko lang sabihin to sa'yo kasi gusto kong maging honest. Pero ayoko kitang i-pressure na sumagot and wala akong inaasahan, at wag ka sanang mag-guilty kung hindi mo ma-reciprocate. wag ka rin sanang maging awkward, please please.</p>
+
+    <p>And of course i want to properly court you in the future kung papayagan mo ako. Let's take our time muna, mag-getting to know each other para sayo din and ofc okay lang din kung hindi umabot kung saan.</p>
+  </div>
+
+  <div class="signoff fade-in">
+    <div>Sa'yo,</div>
+    <div class="from">Jeric</div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="reassure fade-in">
+    <div class="reassure-title">Bago ka mag-alala —</div>
+    <p>U don't have to answer it right away, i actually appreciate na nabasa mo hanggang dito</p>
+    <p>I'll wait for you always.</p>
+  </div>
+
+  <svg class="bloom fade-in" id="bloom" viewBox="0 0 64 64" fill="none">
+    <g id="petals">
+      <ellipse class="petal-svg" cx="32" cy="18" rx="8" ry="14" fill="#c97b84" transform="rotate(0 32 32)"/>
+      <ellipse class="petal-svg" cx="32" cy="18" rx="8" ry="14" fill="#c97b84" transform="rotate(72 32 32)"/>
+      <ellipse class="petal-svg" cx="32" cy="18" rx="8" ry="14" fill="#c97b84" transform="rotate(144 32 32)"/>
+      <ellipse class="petal-svg" cx="32" cy="18" rx="8" ry="14" fill="#c97b84" transform="rotate(216 32 32)"/>
+      <ellipse class="petal-svg" cx="32" cy="18" rx="8" ry="14" fill="#c97b84" transform="rotate(288 32 32)"/>
+    </g>
+    <circle cx="32" cy="32" r="7" fill="#b08d57"/>
+  </svg>
+
+</main>
+
+<footer>
+  handwritten in html
+</footer>
+
+<script>
+  // ---------- CONFETTI (shared) ----------
+  const confettiLayer = document.getElementById('confetti-layer');
+  const confettiColors = ['#c97b84', '#a95d68', '#b08d57', '#7c8b6f', '#2b3328', '#f6f2ea'];
+  function spawnConfetti(count){
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduced) return;
+    count = count || 90;
+    for(let i=0;i<count;i++){
+      setTimeout(()=>{
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        const startX = Math.random()*100;
+        const duration = 2.6 + Math.random()*2.2;
+        const w = 6 + Math.random()*7;
+        const h = 10 + Math.random()*8;
+        const spin = 360 + Math.random()*400;
+        const color = confettiColors[Math.floor(Math.random()*confettiColors.length)];
+        p.style.left = startX + 'vw';
+        p.style.width = w + 'px';
+        p.style.height = h + 'px';
+        p.style.background = color;
+        p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        p.style.setProperty('--spin', spin + 'deg');
+        p.style.animationDuration = duration + 's';
+        confettiLayer.appendChild(p);
+        setTimeout(()=> p.remove(), duration*1000 + 200);
+      }, i * 18);
+    }
+  }
+
+  // envelope open
+  const envelope = document.getElementById('envelope');
+  const cover = document.getElementById('cover');
+  const bloom = document.getElementById('bloom');
+  const petalLayer = document.getElementById('petal-layer');
+
+  function openEnvelope(){
+    envelope.classList.add('open');
+    setTimeout(()=> {
+      cover.classList.add('opened');
+      bloom.classList.add('shown');
+      spawnPetals();
+    }, 650);
+    revealOnScrollInit();
+    spawnConfetti(90);
+  }
+  envelope.addEventListener('click', openEnvelope);
+  envelope.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openEnvelope(); }
+  });
+
+  // date
+  document.getElementById('today').textContent = new Date().toLocaleDateString('en-PH', { year:'numeric', month:'long', day:'numeric' });
+
+  // scroll reveal
+  function revealOnScrollInit(){
+    const items = document.querySelectorAll('.fade-in');
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          entry.target.classList.add('visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    items.forEach(item => io.observe(item));
+  }
+  window.addEventListener('load', ()=>{ revealOnScrollInit(); });
+
+  function spawnPetals(){
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduced) return;
+    const count = 26;
+    for(let i=0;i<count;i++){
+      setTimeout(()=>{
+        const p = document.createElement('div');
+        p.className = 'petal';
+        const startX = Math.random()*100;
+        const duration = 3.5 + Math.random()*2.5;
+        const size = 8 + Math.random()*10;
+        p.style.left = startX + 'vw';
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        p.style.background = Math.random() > 0.5 ? '#c97b84' : '#b08d57';
+        p.style.animationDuration = duration + 's';
+        petalLayer.appendChild(p);
+        setTimeout(()=> p.remove(), duration*1000 + 200);
+      }, i * 60);
+    }
+  }
+
+  // ---------- MINI GAME: TABLE TENNIS ----------
+  (function(){
+    const canvas = document.getElementById('pongCanvas');
+    const ctx = canvas.getContext('2d');
+    const gate = document.getElementById('game-gate');
+    const canvasWrap = document.getElementById('canvasWrap');
+    const scoreYouEl = document.getElementById('scoreYou');
+    const scoreCPUEl = document.getElementById('scoreCPU');
+    const winMsg = document.getElementById('gameWinMsg');
+    const skipBtn = document.getElementById('skipGame');
+    const nextRoundBtn = document.getElementById('nextRoundBtn');
+    const roundPopup = document.getElementById('roundPopup');
+    const serveCountdownEl = document.getElementById('serveCountdown');
+
+    const W = 480, H = 320;
+    const PADDLE_W = 10;
+    const PLAYER_PADDLE_H = 105, CPU_PADDLE_H = 66;
+    const PLAYER_X = 16, CPU_X = W - 16 - PADDLE_W;
+
+    let playerY = H/2 - PLAYER_PADDLE_H/2;
+    let cpuY = H/2 - CPU_PADDLE_H/2;
+    let ball = { x: W/2, y: H/2, vx: 10.4, vy: 5.2, r: 8 };
+    let trail = [];
+    let scoreYou = 0, scoreCPU = 0;
+    let running = true;
+    let rafId = null;
+    let won = false;
+    let serveTimer = null;
+
+    let isVertical = null;
+    function applyOrientation(){
+      const vertical = window.matchMedia('(max-width: 480px)').matches;
+      if(vertical === isVertical) return;
+      isVertical = vertical;
+      canvas.width = vertical ? H : W;
+      canvas.height = vertical ? W : H;
+      canvasWrap.classList.toggle('vertical', vertical);
+    }
+    applyOrientation();
+    window.addEventListener('resize', applyOrientation);
+
+    function resetBall(direction){
+      ball.x = W/2; ball.y = H/2 + (Math.random()*60 - 30);
+      const speed = 10.4;
+      const angle = (Math.random()*0.4 - 0.2);
+      ball.vx = speed * direction;
+      ball.vy = speed * angle;
+      trail = [];
+    }
+
+    function colors(){
+      const styles = getComputedStyle(document.documentElement);
+      return {
+        ink: styles.getPropertyValue('--ink').trim() || '#2b3328',
+        rose: styles.getPropertyValue('--rose').trim() || '#c97b84',
+        moss: styles.getPropertyValue('--moss').trim() || '#7c8b6f',
+        gold: styles.getPropertyValue('--gold').trim() || '#b08d57',
+        line: 'rgba(43,51,40,0.18)'
+      };
+    }
+
+    function draw(){
+      const c = colors();
+      ctx.save();
+      if(isVertical){
+        ctx.translate(0, W);
+        ctx.rotate(-Math.PI/2);
+      }
+      ctx.clearRect(0,0,W,H);
+
+      ctx.strokeStyle = c.line;
+      ctx.setLineDash([6,8]);
+      ctx.beginPath();
+      ctx.moveTo(W/2, 0); ctx.lineTo(W/2, H);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for(let i=0;i<trail.length;i++){
+        const t = trail[i];
+        const alpha = (i+1)/trail.length * 0.25;
+        ctx.fillStyle = c.rose;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, ball.r * 0.75, 0, Math.PI*2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      roundedRect(PLAYER_X, playerY, PADDLE_W, PLAYER_PADDLE_H, 5, c.ink);
+      roundedRect(CPU_X, cpuY, PADDLE_W, CPU_PADDLE_H, 5, c.moss);
+
+      ctx.shadowColor = c.rose;
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = c.rose;
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.restore();
+    }
+
+    function roundedRect(x, y, w, h, r, fill){
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+
+    function update(){
+      if(!running) return;
+
+      trail.push({x: ball.x, y: ball.y});
+      if(trail.length > 7) trail.shift();
+
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+
+      if(ball.y - ball.r < 0){ ball.y = ball.r; ball.vy *= -1; }
+      if(ball.y + ball.r > H){ ball.y = H - ball.r; ball.vy *= -1; }
+
+      if(ball.x - ball.r < PLAYER_X + PADDLE_W && ball.x - ball.r > PLAYER_X - 14 &&
+         ball.y > playerY - 14 && ball.y < playerY + PLAYER_PADDLE_H + 14 && ball.vx < 0){
+        ball.vx = Math.max(10.4, Math.abs(ball.vx) * 1.05);
+        const hit = (ball.y - (playerY + PLAYER_PADDLE_H/2)) / (PLAYER_PADDLE_H/2);
+        ball.vy = hit * 3.0;
+        ball.x = PLAYER_X + PADDLE_W + ball.r;
+      }
+
+      if(ball.x + ball.r > CPU_X && ball.x + ball.r < CPU_X + 6 + PADDLE_W &&
+         ball.y > cpuY && ball.y < cpuY + CPU_PADDLE_H && ball.vx > 0){
+        ball.vx *= -1.03;
+        const hit = (ball.y - (cpuY + CPU_PADDLE_H/2)) / (CPU_PADDLE_H/2);
+        ball.vy = hit * 2.6;
+        ball.x = CPU_X - ball.r;
+      }
+
+      const cpuCenter = cpuY + CPU_PADDLE_H/2;
+      const cpuSpeed = 1.3;
+      if(Math.abs(ball.y - cpuCenter) > 26){
+        cpuY += (ball.y > cpuCenter ? 1 : -1) * cpuSpeed;
+      }
+      cpuY = Math.max(0, Math.min(H - CPU_PADDLE_H, cpuY));
+
+      if(ball.x < -20){
+        scoreCPU++;
+        updateScores(scoreCPUEl);
+        endRound('point cpu — tap to continue');
+      } else if(ball.x > W + 20){
+        scoreYou++;
+        updateScores(scoreYouEl);
+        if(scoreYou >= 3){
+          winGame();
+        } else {
+          endRound('point! tap for the next round');
+        }
+      }
+    }
+
+    function updateScores(changedEl){
+      scoreYouEl.textContent = scoreYou;
+      scoreCPUEl.textContent = scoreCPU;
+      if(changedEl){
+        changedEl.style.transform = 'scale(1.35)';
+        setTimeout(()=> changedEl.style.transform = 'scale(1)', 220);
+      }
+    }
+
+    function endRound(message){
+      running = false;
+      winMsg.textContent = message;
+      roundPopup.classList.add('show');
+    }
+
+    nextRoundBtn.addEventListener('click', ()=>{
+      roundPopup.classList.remove('show');
+      winMsg.textContent = '';
+      serveCountdown(Math.random() > 0.5 ? 1 : -1);
+    });
+
+    function serveCountdown(direction){
+      clearTimeout(serveTimer);
+      running = false;
+      ball.x = W/2; ball.y = H/2; trail = [];
+      let n = 2;
+      const showTick = ()=>{
+        serveCountdownEl.textContent = String(n);
+        serveCountdownEl.classList.add('show');
+        serveTimer = setTimeout(()=>{
+          n--;
+          if(n <= 0){
+            serveCountdownEl.classList.remove('show');
+            resetBall(direction);
+            running = true;
+          } else {
+            showTick();
+          }
+        }, 1000);
+      };
+      showTick();
+    }
+
+    function winGame(){
+      if(won) return;
+      won = true;
+      running = false;
+      clearTimeout(serveTimer);
+      roundPopup.classList.remove('show');
+      serveCountdownEl.classList.remove('show');
+      winMsg.textContent = 'nanalo ka. opening the letter...';
+      if(typeof spawnConfetti === 'function') spawnConfetti(140);
+      setTimeout(()=>{
+        gate.classList.add('cleared');
+        cancelAnimationFrame(rafId);
+      }, 1000);
+    }
+
+    function loop(){
+      update();
+      draw();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function setPlayerYFromPointer(clientX, clientY){
+      const rect = canvas.getBoundingClientRect();
+      let rel;
+      if(isVertical){
+        const scale = H / rect.width;
+        rel = (clientX - rect.left) * scale;
+      } else {
+        const scale = H / rect.height;
+        rel = (clientY - rect.top) * scale;
+      }
+      playerY = Math.max(0, Math.min(H - PLAYER_PADDLE_H, rel - PLAYER_PADDLE_H/2));
+    }
+
+    canvas.addEventListener('mousemove', (e)=> setPlayerYFromPointer(e.clientX, e.clientY));
+    canvas.addEventListener('touchmove', (e)=>{
+      e.preventDefault();
+      if(e.touches[0]) setPlayerYFromPointer(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive:false });
+
+    skipBtn.addEventListener('click', ()=>{
+      running = false;
+      gate.classList.add('cleared');
+      if(rafId) cancelAnimationFrame(rafId);
+    });
+
+    resetBall(Math.random() > 0.5 ? 1 : -1);
+    serveCountdown(ball.vx >= 0 ? 1 : -1);
+    draw();
+    loop();
+  })();
+</script>
+
+</body>
+</html>
